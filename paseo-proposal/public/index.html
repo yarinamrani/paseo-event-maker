@@ -2702,7 +2702,7 @@ function App({ onLogout }) {
   return (
     <div style={{ fontFamily: FN.body, background: F.bg, color: F.tx, direction: "rtl", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <div className="glass-bar" style={{ display: "flex", borderBottom: `1px solid ${F.br}`, position: "sticky", top: 0, zIndex: 20 }}>
-        {[{k:"crm",l:"לידים"},{k:"form",l:"עריכה"},{k:"preview",l:"תצוגה מקדימה"}].map(t => (
+        {[{k:"form",l:"עריכה"},{k:"preview",l:"תצוגה מקדימה"}].map(t => ( /* לשונית "לידים" הוסתרה — הלידים וההצעות מנוהלים ב-PaseoCRM */
           <button key={t.k} onClick={()=>{setTab(t.k);if(t.k!=="preview")window.scrollTo(0,0);}} style={{ flex: 1, padding: "14px 0", background: "none", border: "none", cursor: "pointer", fontFamily: FN.body, fontSize: 13, fontWeight: tab===t.k?700:400, color: tab===t.k?F.gold:F.dm, borderBottom: tab===t.k?`2px solid ${F.gold}`:"2px solid transparent" }}>
             {t.l}
           </button>
