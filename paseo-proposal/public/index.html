@@ -760,27 +760,7 @@ function TermsPage({ validDays, menuType, signatureName, signatureImg, signature
           <div style={ts}>הודעת ביטול בכתב לפחות כ21 יום לפני מועד האירוע — כ10% מסכום האירוע.<br />הודעת ביטול בין 14 ל21 ימים לפני — כ40% מתמורת האירוע.<br />הודעת ביטול פחות מ14 ימים לפני — כ60% מהתמורה.<br /><br />במקרה של כוח עליון, פסאו תאפשר למזמין לדחות את האירוע ללא עלות נוספת.</div>
           <div style={{ fontFamily: FN.body, fontSize: 10, color: S.title, textAlign: "center", margin: "18px 0", fontWeight: 600 }}>* תוקף ההצעה הינו {validDays} ימים מרגע קבלתה ואין להעבירה לאף גורם חיצוני.</div>
         </div>
-        <div style={{ padding: "0 30px 28px", marginTop: "auto" }}>
-          <div style={{ fontFamily: FN.body, fontSize: 11, color: S.text, lineHeight: 1.7, marginBottom: 18 }}>אני החתום מאשר בזאת את הזמנת האירוע בהתאם לפרטים והתנאים המפורטים בהסכם זה.</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20, alignItems: "end" }}>
-            <div style={{ textAlign: "center" }}>
-              {signatureName && <div style={{ fontFamily: FN.body, fontSize: 11, color: S.titleBold, marginBottom: 4 }}>{signatureName}</div>}
-              <div style={{ width: "100%", height: 1.5, background: S.titleBold, marginBottom: 5 }} />
-              <div style={{ fontFamily: FN.body, fontSize: 9.5, color: S.desc }}>שם</div>
-            </div>
-            <div style={{ textAlign: "center" }}>
-              {signatureImg && <img src={signatureImg} style={{ height: 40, maxWidth: "100%", objectFit: "contain", marginBottom: 4 }} />}
-              <div style={{ width: "100%", height: 1.5, background: S.titleBold, marginBottom: 5 }} />
-              <div style={{ fontFamily: FN.body, fontSize: 9.5, color: S.desc }}>חתימה</div>
-            </div>
-            <div style={{ textAlign: "center" }}>
-              {signatureDate && <div style={{ fontFamily: FN.body, fontSize: 11, color: S.titleBold, marginBottom: 4 }}>{signatureDate}</div>}
-              <div style={{ width: "100%", height: 1.5, background: S.titleBold, marginBottom: 5 }} />
-              <div style={{ fontFamily: FN.body, fontSize: 9.5, color: S.desc }}>תאריך</div>
-            </div>
-          </div>
-        </div>
-        <div style={{ textAlign: "center", padding: "8px 0 16px" }}>
+        <div style={{ textAlign: "center", padding: "8px 0 16px", marginTop: "auto" }}>
           <div style={{ fontFamily: FN.brand, fontSize: 8, letterSpacing: 3, color: S.dim, direction: "ltr" }}>PASEO · Rooftop Lounge & Dining</div>
         </div>
       </div>
@@ -1028,13 +1008,8 @@ function CrmView({ onLoadSubmission, onEditProposal }) {
           <div className="crm-empty">אין הצעות עדיין — הצעות שתפיק יופיעו כאן</div>
         ) : (
           <div className="crm-list">
-            {[...proposals].sort((a, b) => {
-              const aSig = a.data?.sig ? 1 : 0, bSig = b.data?.sig ? 1 : 0;
-              if (aSig !== bSig) return bSig - aSig;
-              return (b.createdAt || "").localeCompare(a.createdAt || "");
-            }).map(prop => {
+            {[...proposals].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")).map(prop => {
               const d = prop.data || {};
-              const signed = !!d.sig;
               return (
                 <div key={prop.id} className="crm-card" onClick={() => setPropModal(prop)}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
@@ -1042,16 +1017,13 @@ function CrmView({ onLoadSubmission, onEditProposal }) {
                       <div style={{ fontSize: 15, fontWeight: 600, color: "#fff" }}>{d.n || prop.id}</div>
                       <button onClick={e => { e.stopPropagation(); delProposal(prop.id); }} style={{ background: "none", border: "none", color: "#666", fontSize: 16, cursor: "pointer", padding: "0 4px", lineHeight: 1 }} title="מחק">×</button>
                     </div>
-                    {signed
-                      ? <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 700, color: "#4ade80", background: "rgba(74,222,128,0.1)", border: "1px solid rgba(74,222,128,0.3)", borderRadius: 12, padding: "3px 10px" }}>✓ חתום</span>
-                      : <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, fontWeight: 600, color: "#facc15", background: "rgba(250,204,21,0.08)", border: "1px solid rgba(250,204,21,0.25)", borderRadius: 12, padding: "3px 10px" }}>ממתין לחתימה</span>}
+                    {d.pt && <span style={{ display: "inline-flex", alignItems: "center", fontSize: 11, fontWeight: 600, color: "#c8a96e", background: "rgba(200,169,110,0.08)", border: "1px solid rgba(200,169,110,0.25)", borderRadius: 12, padding: "3px 10px" }}>{(PACKAGE_MENUS[d.mt]?.[d.pt]?.label) || d.pt}</span>}
                   </div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", fontSize: 11, color: "#888" }}>
                     {d.t && <span>{d.t}</span>}
                     {d.d && <span>· {d.d.split("-").reverse().join("/")}</span>}
                     {d.g && <span>· {d.g} אורחים</span>}
                     {d.ppg && <span>· {d.ppg} ₪ לסועד</span>}
-                    {signed && d.sigDate && <span style={{ color: "#4ade80" }}>· נחתם {d.sigDate}</span>}
                   </div>
                 </div>
               );
@@ -1062,7 +1034,6 @@ function CrmView({ onLoadSubmission, onEditProposal }) {
         {/* Contract detail modal */}
         {propModal && (() => {
           const d = propModal.data || {};
-          const signed = !!d.sig;
           const link = `${window.location.origin}${window.location.pathname}?p=${propModal.id}`;
           return (
             <div className="crm-modal-bg" onClick={() => setPropModal(null)}>
@@ -1082,16 +1053,6 @@ function CrmView({ onLoadSubmission, onEditProposal }) {
                   {d.mt && d.pt && (
                     <div style={{ fontSize: 12, color: "#c8a96e", marginBottom: 12 }}>
                       תפריט: {d.mt === "dairy" ? "חלבי" : "בשרי"} · {(PACKAGE_MENUS[d.mt]?.[d.pt]?.label) || d.pt}
-                    </div>
-                  )}
-                  {signed ? (
-                    <div style={{ background: "#fff", borderRadius: 10, padding: 12, marginBottom: 12, textAlign: "center" }}>
-                      <img src={d.sig} style={{ maxWidth: "100%", height: 80, objectFit: "contain" }} />
-                      <div style={{ fontSize: 12, color: "#333", marginTop: 6, fontWeight: 600 }}>{d.sigName}{d.sigDate ? ` · ${d.sigDate}` : ""}</div>
-                    </div>
-                  ) : (
-                    <div style={{ background: "rgba(250,204,21,0.06)", border: "1px solid rgba(250,204,21,0.2)", borderRadius: 10, padding: "12px 14px", marginBottom: 12, fontSize: 12, color: "#facc15", textAlign: "center" }}>
-                      ההצעה טרם נחתמה
                     </div>
                   )}
                   <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
@@ -1268,167 +1229,6 @@ function CrmView({ onLoadSubmission, onEditProposal }) {
 
       {modal && <CrmModal lead={modal} onSave={onSave} onDelete={onDel} onClose={()=>setModal(null)} />}
       </>)}
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   SIGNATURE PAD COMPONENT
-   ══════════════════════════════════════════════════════════ */
-function SignaturePad({ onSave, onCancel, proposal }) {
-  const canvasRef = useRef(null);
-  const [drawing, setDrawing] = useState(false);
-  const [hasDrawn, setHasDrawn] = useState(false);
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [saving, setSaving] = useState(false);
-
-  // Scale canvas for retina displays so signatures aren't blurry/offset on iPhone
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    const rect = canvas.getBoundingClientRect();
-    canvas.width = rect.width * dpr;
-    canvas.height = 160 * dpr;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
-  }, []);
-
-  const getPos = (e) => {
-    const rect = canvasRef.current.getBoundingClientRect();
-    const touch = e.touches ? e.touches[0] : e;
-    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top };
-  };
-
-  const startDraw = (e) => {
-    e.preventDefault();
-    const ctx = canvasRef.current.getContext("2d");
-    const pos = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    setDrawing(true);
-    setHasDrawn(true);
-  };
-
-  const draw = (e) => {
-    if (!drawing) return;
-    e.preventDefault();
-    const ctx = canvasRef.current.getContext("2d");
-    const pos = getPos(e);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.strokeStyle = "#c8a96e";
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.stroke();
-  };
-
-  const endDraw = () => setDrawing(false);
-
-  const clearPad = () => {
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setHasDrawn(false);
-  };
-
-  const handleSave = async () => {
-    if (!hasDrawn || !termsAccepted) return;
-    setSaving(true);
-    const signatureData = canvasRef.current.toDataURL("image/png");
-    const signDate = new Date().toLocaleDateString("he-IL");
-    const signTimestamp = new Date().toISOString();
-    try {
-      const { error } = await supabase.rpc("em_client_submit", {
-        p_submission: {
-        id: "SIG" + Date.now(),
-        clientName: proposal.clientName,
-        eventType: proposal.eventType,
-        eventDate: proposal.eventDate,
-        guestCount: proposal.childCount ? `${proposal.guestCount} מבוגרים + ${proposal.childCount} ילדים` : proposal.guestCount,
-        status: "quote_approved",
-        signature: signatureData,
-        submittedAt: signTimestamp,
-        notes: `אישור הצעת מחיר — ${proposal.pricePerGuest} ₪ לסועד${proposal._proposalId ? ` — הצעה ${proposal._proposalId}` : ""}`,
-        selections: { proposalSnapshot: { n: proposal.clientName, t: proposal.eventType, d: proposal.eventDate, g: proposal.guestCount, c: proposal.childCount, ppg: proposal.pricePerGuest, ppc: proposal.pricePerChild, mt: proposal.menuType, pt: proposal.packageTier, sd: proposal.selectedDishes, su: proposal.selectedUpgrades, signedAt: signTimestamp } },
-      },
-        p_proposal_id: proposal._proposalId || null,
-        p_sig: proposal._proposalId ? { sig: signatureData, sigDate: signDate, sigName: proposal.clientName, sigTs: signTimestamp } : null,
-      });
-      if (error) console.warn("signature save err", error);
-    } catch(e) { console.warn("signature save err", e); }
-    setSaving(false);
-    onSave({ signDate });
-  };
-
-  const fmtDate = proposal.eventDate ? proposal.eventDate.split("-").reverse().join("/") : "";
-  const g = parseInt(proposal.guestCount) || 0;
-  const ppg = parseFloat(proposal.pricePerGuest) || 0;
-
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,0.85)", backdropFilter: "blur(10px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
-      <div style={{ background: "#1a1a1a", borderRadius: 20, border: "1px solid rgba(200,169,110,0.2)", maxWidth: 440, width: "100%", maxHeight: "95vh", overflow: "auto", direction: "rtl" }}>
-
-        <div style={{ padding: "24px 20px 0", textAlign: "center" }}>
-          <div style={{ fontFamily: FN.title, fontSize: 22, color: "#c8a96e", marginBottom: 8 }}>אישור הצעת מחיר</div>
-          <div style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", lineHeight: 1.8, marginBottom: 16 }}>
-            {proposal.clientName && <span>לקוח: <strong style={{ color: "#e8e2d8" }}>{proposal.clientName}</strong> · </span>}
-            {fmtDate && <span>תאריך: <strong style={{ color: "#e8e2d8" }}>{fmtDate}</strong> · </span>}
-            {g > 0 && <span><strong style={{ color: "#e8e2d8" }}>{g}</strong> אורחים · </span>}
-            {ppg > 0 && <span><strong style={{ color: "#e8e2d8", direction: "ltr", display: "inline-block" }}>{ppg.toLocaleString("he-IL")} ₪</strong> לסועד</span>}
-          </div>
-        </div>
-
-        {/* Terms */}
-        <div style={{ padding: "0 20px", marginBottom: 16 }}>
-          <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(200,169,110,0.1)", borderRadius: 12, padding: "14px 16px", fontSize: 12, color: "rgba(255,255,255,0.5)", lineHeight: 1.9 }}>
-            <div style={{ fontWeight: 600, color: "rgba(255,255,255,0.7)", marginBottom: 6 }}>תנאים והגבלות:</div>
-            • שינוי בכמות האורחים מחייב עדכון של 7 ימי עסקים מראש<br/>
-            • מספר האורחים הסופי לחיוב ייקבע 72 שעות לפני האירוע<br/>
-            • ביטול האירוע עד 30 יום לפני — ללא חיוב, 14-30 יום — 50%, פחות מ-14 יום — חיוב מלא<br/>
-            • המחירים אינם כוללים שירותים שלא צוינו במפורש בהצעה
-          </div>
-        </div>
-
-        {/* Accept terms checkbox */}
-        <div style={{ padding: "0 20px", marginBottom: 16 }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }} onClick={() => setTermsAccepted(!termsAccepted)}>
-            <div style={{ width: 22, height: 22, borderRadius: 6, flexShrink: 0, marginTop: 1, display: "flex", alignItems: "center", justifyContent: "center", background: termsAccepted ? "#c8a96e" : "transparent", border: `2px solid ${termsAccepted ? "#c8a96e" : "rgba(200,169,110,0.3)"}`, transition: "all 0.2s" }}>
-              {termsAccepted && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>}
-            </div>
-            <span style={{ fontSize: 13, color: "rgba(255,255,255,0.7)", lineHeight: 1.6 }}>
-              אני מאשר/ת כי הפרטים לעיל נכונים ומסכים/ה לתנאי ההזמנה
-            </span>
-          </div>
-        </div>
-
-        {/* Signature canvas */}
-        <div style={{ padding: "0 20px", marginBottom: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <span style={{ fontSize: 13, color: "rgba(255,255,255,0.6)" }}>חתימה:</span>
-            {hasDrawn && <button onClick={clearPad} style={{ background: "none", border: "none", color: "#f87171", fontSize: 12, cursor: "pointer", fontFamily: FN.body }}>נקה</button>}
-          </div>
-          <div style={{ background: "#232323", borderRadius: 12, border: `1.5px solid ${hasDrawn ? "rgba(200,169,110,0.3)" : "rgba(200,169,110,0.1)"}`, overflow: "hidden", touchAction: "none", transition: "border-color 0.2s" }}>
-            <canvas ref={canvasRef}
-              style={{ width: "100%", height: 160, display: "block", cursor: "crosshair", touchAction: "none", WebkitUserSelect: "none" }}
-              onMouseDown={startDraw} onMouseMove={draw} onMouseUp={endDraw} onMouseLeave={endDraw}
-              onTouchStart={startDraw} onTouchMove={draw} onTouchEnd={endDraw} onTouchCancel={endDraw}
-            />
-          </div>
-          {!hasDrawn && <div style={{ textAlign: "center", fontSize: 11, color: "rgba(255,255,255,0.25)", marginTop: 6 }}>חתמו כאן עם האצבע או העכבר</div>}
-        </div>
-
-        {/* Buttons */}
-        <div style={{ padding: "0 20px 24px" }}>
-          <button onClick={handleSave} disabled={!hasDrawn || !termsAccepted || saving}
-            style={{ width: "100%", background: hasDrawn && termsAccepted ? "linear-gradient(135deg, #c8a96e, #b8944e)" : "#444", color: hasDrawn && termsAccepted ? "#1a1a1a" : "#888", border: "none", borderRadius: 12, padding: "15px 24px", fontFamily: FN.title, fontSize: 17, fontWeight: 700, cursor: hasDrawn && termsAccepted ? "pointer" : "not-allowed", transition: "all 0.2s", opacity: saving ? 0.6 : 1 }}>
-            {saving ? "שומר..." : "אישור וחתימה"}
-          </button>
-          <button onClick={onCancel} style={{ width: "100%", marginTop: 8, background: "none", border: "none", color: "rgba(255,255,255,0.4)", fontFamily: FN.body, fontSize: 13, cursor: "pointer", padding: 10 }}>
-            חזרה להצעה
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -1702,7 +1502,7 @@ function ClientQuotePage({ proposal, onApprove }) {
 /* ══════════════════════════════════════════════════════════
    CLIENT PROPOSAL VIEW — Read-only contract with menu + pricing
    ══════════════════════════════════════════════════════════ */
-function ClientProposalPage({ proposal, onSign }) {
+function ClientProposalPage({ proposal }) {
   const [animIn, setAnimIn] = useState(false);
   useEffect(() => { requestAnimationFrame(() => setAnimIn(true)); }, []);
 
@@ -1940,9 +1740,11 @@ function ClientProposalPage({ proposal, onSign }) {
       {/* Spacer + sticky CTA */}
       <div style={{ height: 140 }} />
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 100, background: "linear-gradient(0deg, #1a1a1a 70%, transparent)", padding: "40px 16px 20px", paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))" }}>
-        <button onClick={onSign} style={{ width: "100%", background: "linear-gradient(135deg, #c8a96e, #b8944e)", color: "#1a1a1a", border: "none", borderRadius: 14, padding: "16px 24px", fontFamily: FN.title, fontSize: 18, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 20px rgba(200,169,110,0.3)" }}>
-          אישור וחתימה על ההצעה
-        </button>
+        <a href={`https://api.whatsapp.com/send?phone=${ADMIN_PHONE}&text=${encodeURIComponent(clientInterestMsg(proposal))}`}
+          target="_blank" rel="noopener noreferrer"
+          style={{ display: "block", textAlign: "center", textDecoration: "none", width: "100%", boxSizing: "border-box", background: "linear-gradient(135deg, #c8a96e, #b8944e)", color: "#1a1a1a", borderRadius: 14, padding: "16px 24px", fontFamily: FN.title, fontSize: 18, fontWeight: 700, boxShadow: "0 4px 20px rgba(200,169,110,0.3)" }}>
+          מעוניינים? דברו איתנו בוואטסאפ
+        </a>
         <a href={`https://api.whatsapp.com/send?phone=${ADMIN_PHONE}&text=${encodeURIComponent("היי, קיבלתי את ההצעה ויש לי שאלה")}`}
           target="_blank" rel="noopener noreferrer"
           style={{ display: "block", textAlign: "center", marginTop: 10, fontSize: 13, color: "rgba(255,255,255,0.5)", textDecoration: "none" }}>
@@ -1960,41 +1762,25 @@ function ClientProposalPage({ proposal, onSign }) {
 }
 
 /* ══════════════════════════════════════════════════════════
-   CLIENT WIZARD — Quote → Menu → Signature → Done
-   (or Proposal → Signature → Done for package-based proposals)
+   CLIENT WIZARD — Quote → Menu (בחירות נשמרות)
+   (or Proposal → כפתור וואטסאפ "מעוניינים" for package-based proposals)
    ══════════════════════════════════════════════════════════ */
+// הודעת "מעוניינים" ללקוח — במקום חתימה דיגיטלית
+function clientInterestMsg(p) {
+  const pkg = p.menuType && p.packageTier ? (PACKAGE_MENUS[p.menuType]?.[p.packageTier]?.label || p.packageTier) : "";
+  const date = p.eventDate ? p.eventDate.split("-").reverse().join("/") : "";
+  const parts = [p.eventType, date && `ב-${date}`, p.guestCount && `ל-${p.guestCount} אורחים`].filter(Boolean).join(" ");
+  return `היי, ${p.clientName ? `כאן ${p.clientName}. ` : ""}קיבלתי את הצעת המחיר${pkg ? ` (${pkg})` : ""}${parts ? ` ל${parts}` : ""} ואשמח להתקדם 🙂`;
+}
+
 function ClientWizard({ proposal }) {
   const hasPackage = (proposal.menuType && proposal.packageTier) || proposal.menuType === "stations";
   const [step, setStep] = useState(hasPackage ? "proposal" : "quote");
-  const [menuData, setMenuData] = useState(null);
-  const [signInfo, setSignInfo] = useState(null);
 
-  if (step === "proposal") return <ClientProposalPage proposal={proposal} onSign={() => { setStep("signature"); window.scrollTo(0, 0); }} />;
+  // בלי חתימה: הצעת חבילה → כפתור וואטסאפ; הצעה עם בחירת מנות → בחירות נשמרות ומוצג אישור
+  if (step === "proposal") return <ClientProposalPage proposal={proposal} />;
   if (step === "quote") return <ClientQuotePage proposal={proposal} onApprove={() => { setStep("menu"); window.scrollTo(0, 0); }} />;
-  if (step === "menu") return <ClientMenuPage proposal={proposal} onComplete={(data) => { setMenuData(data); setStep("signature"); window.scrollTo(0, 0); }} />;
-  if (step === "signature") return <SignaturePad proposal={proposal} onSave={(info) => { setSignInfo(info); setStep("done"); }} onCancel={() => setStep(hasPackage ? "proposal" : "menu")} />;
-
-  const notifyMsg = `הצעת מחיר נחתמה ✓\n\nלקוח: ${proposal.clientName || ""}\nאירוע: ${proposal.eventType || ""}\nתאריך: ${proposal.eventDate ? proposal.eventDate.split("-").reverse().join("/") : ""}\nאורחים: ${proposal.guestCount || ""}${signInfo?.signDate ? `\n\nנחתם: ${signInfo.signDate}` : ""}`;
-  return (
-    <div style={{ minHeight: "100vh", background: "#1a1a1a", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 40, textAlign: "center" }}>
-      <div style={{ width: 80, height: 80, borderRadius: "50%", background: "rgba(200,169,110,0.15)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 24 }}>
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c8a96e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-      </div>
-      <div style={{ fontFamily: FN.title, fontSize: 24, lineHeight: 1.2, letterSpacing: "-0.01em", color: "#c8a96e", marginBottom: 12 }}>ההזמנה אושרה בהצלחה</div>
-      <div style={{ fontFamily: FN.body, fontSize: 14, color: "rgba(255,255,255,0.6)", lineHeight: 1.8, maxWidth: 320 }}>
-        ההצעה נחתמה והפרטים נשמרו אצלנו.<br/>הצוות שלנו כבר מתחיל לתכנן את החוויה המושלמת עבורכם.<br/>ניצור קשר בקרוב עם כל הפרטים הסופיים.
-      </div>
-      <a href={`https://api.whatsapp.com/send?phone=972543332696&text=${encodeURIComponent(notifyMsg)}`}
-        target="_blank" rel="noopener noreferrer"
-        style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 28, background: "#25D366", color: "#fff", borderRadius: 12, padding: "13px 24px", fontFamily: FN.body, fontSize: 15, fontWeight: 700, textDecoration: "none" }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        שלחו לנו אישור בוואטסאפ
-      </a>
-      <div style={{ marginTop: 32, opacity: 0.4 }}>
-        <img src={IMG.logo} style={{ width: 80, height: 80, objectFit: "contain" }} />
-      </div>
-    </div>
-  );
+  return <ClientMenuPage proposal={proposal} />;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -2294,7 +2080,7 @@ function ClientMenuPage({ proposal, onComplete }) {
             </div>
             <div style={{ padding: "12px 20px 24px", borderTop: "1px solid rgba(200,169,110,0.15)", display: "flex", flexDirection: "column", gap: 10 }}>
               <button onClick={handleSubmit} disabled={!allComplete} style={{ width: "100%", padding: 14, borderRadius: 10, border: "none", background: allComplete ? "#c8a96e" : "rgba(200,169,110,0.3)", color: allComplete ? "#1a1a1a" : "rgba(255,255,255,0.3)", fontFamily: FN.body, fontSize: 15, fontWeight: 700, cursor: allComplete ? "pointer" : "not-allowed" }}>
-                {onComplete ? "המשך לאישור וחתימה ←" : "אישור ושליחה"}
+                {"אישור ושליחה"}
               </button>
               <button onClick={() => setShowSummary(false)} style={{ width: "100%", padding: 12, borderRadius: 10, background: "none", border: "1px solid rgba(200,169,110,0.3)", color: "#c8a96e", fontFamily: FN.body, fontSize: 13, cursor: "pointer" }}>
                 חזרה לעריכה
@@ -2745,7 +2531,7 @@ function App({ onLogout }) {
     if (!clientLink) return;
     const hasPackage = (menuType && packageTier) || menuType === "stations";
     const msg = hasPackage
-      ? `שלום ${clientName},\nשמחים שבחרתם בפסאו!\n\nהכנו עבורכם הצעת מחיר מותאמת אישית:\n${clientLink}\n\nבקישור תוכלו לצפות בפירוט ההצעה ולחתום לאישור.\nלכל שאלה, אנחנו כאן.\n\nצוות פסאו`
+      ? `שלום ${clientName},\nשמחים שבחרתם בפסאו!\n\nהכנו עבורכם הצעת מחיר מותאמת אישית:\n${clientLink}\n\nבקישור תוכלו לצפות בפירוט ההצעה, וכשתרצו להתקדם — פשוט לחצו על הכפתור ונדבר בוואטסאפ.\nלכל שאלה, אנחנו כאן.\n\nצוות פסאו`
       : `שלום ${clientName},\nשמחים שבחרתם בפסאו!\n\nהכנו עבורכם הצעת מחיר מותאמת אישית:\n${clientLink}\n\nבקישור תוכלו לצפות בהצעה ולבחור את התפריט לאירוע.\nלכל שאלה, אנחנו כאן.\n\nצוות פסאו`;
     const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
     const win = window.open(waUrl, "_blank");
@@ -3283,7 +3069,7 @@ function App({ onLogout }) {
               </button>
               {menuType && packageTier && !clientLink && (
                 <button onClick={generateClientLink} style={{ flex: 1, background: "#232323", color: F.gold, border: `1px solid ${F.gold}`, borderRadius: 8, padding: 13, fontFamily: FN.body, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                  שלח לינק לחתימה
+                  צור לינק ללקוח
                 </button>
               )}
             </div>
@@ -3308,16 +3094,6 @@ function App({ onLogout }) {
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button onClick={()=>setTab("form")} style={{ flex: 1, background: "none", color: F.dm, border: `1px solid ${F.br}`, borderRadius: 8, padding: 10, fontFamily: FN.body, fontSize: 13, fontWeight: 400, cursor: "pointer" }}>← חזרה לעריכה</button>
-              {lastProposalId && !clientSignature && (
-                <button onClick={async () => {
-                  try {
-                    const { data } = await supabase.from("proposals").select("data").eq("id", lastProposalId).single();
-                    if (data?.data?.sig) { setClientSignature(data.data.sig); setClientSignDate(data.data.sigDate || null); }
-                    else alert("הלקוח עדיין לא חתם");
-                  } catch(e) { alert("שגיאה בטעינת חתימה"); }
-                }} style={{ padding: "10px 14px", background: "none", color: F.gold, border: `1px solid ${F.gold}`, borderRadius: 8, fontFamily: FN.body, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>טען חתימה</button>
-              )}
-              {clientSignature && <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "0 8px", fontSize: 12, color: "#4ade80" }}>✓ חתום</div>}
             </div>
           </div>
         )}
