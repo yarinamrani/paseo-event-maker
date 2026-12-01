@@ -1761,6 +1761,28 @@ function ClientProposalPage({ proposal }) {
   );
 }
 
+
+/* ══════════════════════════════════════════════════════════
+   לינקים ישנים ללקוח (?p=) — דף הלקוח הוסר; ההצעה נשלחת כ-PDF
+   ══════════════════════════════════════════════════════════ */
+function ClientLinkRetired({ proposal }) {
+  const ADMIN_PHONE = "972543332696";
+  const msg = `היי${proposal && proposal.clientName ? `, כאן ${proposal.clientName}` : ""}. לגבי הצעת המחיר מפסאו 🙂`;
+  return (
+    <div style={{ minHeight: "100vh", background: "#1a1a1a", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center", direction: "rtl" }}>
+      <img src={IMG.logo} style={{ width: 90, height: 90, objectFit: "contain", marginBottom: 20 }} />
+      <div style={{ fontFamily: FN.title, fontSize: 22, color: "#c8a96e", marginBottom: 10 }}>{proposal && proposal.clientName ? `שלום ${proposal.clientName}` : "שלום"}</div>
+      <div style={{ fontFamily: FN.body, fontSize: 15, color: "rgba(255,255,255,0.65)", lineHeight: 1.8, maxWidth: 320, marginBottom: 26 }}>
+        הצעת המחיר נשלחה אליכם כקובץ PDF בוואטסאפ.<br />לכל שאלה — אנחנו כאן.
+      </div>
+      <a href={`https://api.whatsapp.com/send?phone=${ADMIN_PHONE}&text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"
+        style={{ background: "#25D366", color: "#fff", borderRadius: 12, padding: "13px 26px", fontFamily: FN.body, fontSize: 15, fontWeight: 700, textDecoration: "none" }}>
+        דברו איתנו בוואטסאפ
+      </a>
+    </div>
+  );
+}
+
 /* ══════════════════════════════════════════════════════════
    CLIENT WIZARD — Quote → Menu (בחירות נשמרות)
    (or Proposal → כפתור וואטסאפ "מעוניינים" for package-based proposals)
@@ -2353,6 +2375,7 @@ function App({ onLogout }) {
 
   const handlePrint = useCallback(async () => {
     const fname = `הצעה-${clientName || "PASEO"}.pdf`;
+    if (window.__crmRef && clientName.trim() && window.__recordForCrm) window.__recordForCrm();
     try {
       setPrinting(true);
       await new Promise(r => requestAnimationFrame(() => setTimeout(r, 800)));
@@ -2392,8 +2415,9 @@ function App({ onLogout }) {
   const [lastProposalId, setLastProposalIdRaw] = useState(() => { try { return localStorage.getItem("paseo_last_proposal") || null; } catch { return null; } });
   const setLastProposalId = (id) => { setLastProposalIdRaw(id); try { if (id) localStorage.setItem("paseo_last_proposal", id); } catch(e) {} };
 
-    const generateClientLink = useCallback(async () => {
-    if (!clientName.trim()) { alert("נא להזין שם לקוח"); return; }
+    const generateClientLink = useCallback(async (opts = {}) => {
+    const silent = !!(opts && opts.silent);
+    if (!clientName.trim()) { if (!silent) alert("נא להזין שם לקוח"); return; }
 
     // Encode services compactly: bitmask for included + sparse custom values
     const svcBits = services.map(s => s.included ? 1 : 0).join("");
@@ -2494,7 +2518,7 @@ function App({ onLogout }) {
     if (!link) {
       const data = btoa(unescape(encodeURIComponent(JSON.stringify(proposal))));
       link = `${baseUrl}?p=${encodeURIComponent(data)}`;
-      if (dbError) {
+      if (dbError && !silent) {
         alert(`שגיאת DB: ${dbError.message || dbError.code || JSON.stringify(dbError)}\n\nהלינק נוצר אבל ארוך. פתח Console (F12) לפרטים.`);
       }
     }
@@ -2524,8 +2548,18 @@ function App({ onLogout }) {
         }, "*");
       }
     } catch(e) { console.warn("crm notify err", e); }
-    try { await navigator.clipboard.writeText(link); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 3000); } catch(e) { console.warn("clipboard err", e); }
+    if (!silent) { try { await navigator.clipboard.writeText(link); setLinkCopied(true); setTimeout(() => setLinkCopied(false), 3000); } catch(e) { console.warn("clipboard err", e); } }
   }, [clientName, eventType, eventDate, eventTime, guestCount, childCount, menuType, packageTier, selectedDishes, selectedKidsMenu, selectedStations, stationOrder, openingBread, customAdds, selectedUpgrades, sushiPrice, pricePerGuest, pricePerChild, services, validDays, drinkPackage, servicePct, tipPct, vatMode, editingProposalId, saveToCrm]);
+
+  // רישום ההצעה על הליד ב-PaseoCRM פעם אחת לכל גרסה (PDF + וואטסאפ על אותה הצעה = רישום אחד)
+  useEffect(() => {
+    window.__recordForCrm = () => {
+      const sig = JSON.stringify([clientName, eventDate, guestCount, childCount, menuType, packageTier, pricePerGuest, pricePerChild]);
+      if (window.__crmRecordedSig === sig) return;
+      window.__crmRecordedSig = sig;
+      generateClientLink({ silent: true });
+    };
+  }, [generateClientLink, clientName, eventDate, guestCount, childCount, menuType, packageTier, pricePerGuest, pricePerChild]);
 
     const sendClientWhatsApp = useCallback(() => {
     if (!clientLink) return;
@@ -2540,6 +2574,7 @@ function App({ onLogout }) {
 
   const shareWhatsApp = useCallback(async () => {
     if (clientName.trim()) saveToCrm(); // sending a proposal counts as a lead — save automatically
+    if (window.__crmRef && clientName.trim() && window.__recordForCrm) window.__recordForCrm(); // נרשם על הליד ב-PaseoCRM (בלי לינק ללקוח)
     const fmtDate = eventDate ? eventDate.split("-").reverse().join("-") : "";
     const msg = `*הצעת מחיר - PASEO*\n\nלקוח: ${clientName}\nסוג: ${eventType}\nתאריך: ${fmtDate}\nמבוגרים: ${guestCount}${(parseInt(childCount)||0) > 0 ? `\nילדים: ${childCount}` : ""}`;
     const fname = `הצעה-${clientName || "PASEO"}.pdf`;
@@ -2588,7 +2623,7 @@ function App({ onLogout }) {
     URL.revokeObjectURL(url);
     alert("ה-PDF ירד לתיקיית ההורדות.\nוואטסאפ ייפתח עם ההודעה — גרור או צרף את קובץ ה-PDF לשיחה.");
     window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(msg), "_blank");
-  }, [clientName, eventType, eventDate, guestCount, childCount, saveToCrm]);
+  }, [clientName, eventType, eventDate, guestCount, childCount, saveToCrm, generateClientLink]);
 
   // Compute upgrade totals
   const upgradeT = useMemo(() => {
@@ -3067,22 +3102,7 @@ function App({ onLogout }) {
               <button onClick={() => setTab("preview")} style={{ flex: 1, background: F.gold, color: "#1e1e1e", border: "none", borderRadius: 8, padding: 13, fontFamily: FN.body, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
                 תצוגה מקדימה
               </button>
-              {menuType && packageTier && !clientLink && (
-                <button onClick={generateClientLink} style={{ flex: 1, background: "#232323", color: F.gold, border: `1px solid ${F.gold}`, borderRadius: 8, padding: 13, fontFamily: FN.body, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
-                  צור לינק ללקוח
-                </button>
-              )}
             </div>
-            {clientLink && (<>
-              {linkCopied && <div style={{ textAlign: "center", fontSize: 12, color: "#4ade80", marginBottom: 4 }}>הקישור הועתק</div>}
-              <div style={{ display: "flex", gap: 8 }}>
-                <input readOnly value={clientLink} style={{ flex: 1, background: F.bg, border: `1px solid ${F.br}`, borderRadius: 6, padding: "8px 10px", color: F.tx, fontFamily: FN.body, fontSize: 11, direction: "ltr" }} onClick={e => { e.target.select(); navigator.clipboard.writeText(clientLink).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 2000); }); }} />
-              </div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={sendClientWhatsApp} style={{ flex: 1, background: "#25D366", color: "#fff", border: "none", borderRadius: 8, padding: 12, fontFamily: FN.body, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>שלח בוואטסאפ</button>
-                <button onClick={() => { setClientLink(""); generateClientLink(); }} style={{ flex: 1, background: "none", border: `1px solid ${F.br}`, borderRadius: 8, padding: 10, color: F.dm, fontFamily: FN.body, fontSize: 12, cursor: "pointer" }}>הפק קישור חדש</button>
-              </div>
-            </>)}
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -3324,7 +3344,7 @@ function App({ onLogout }) {
           </div>
         </div>
       );
-      return <ClientWizard proposal={proposal} />;
+      return <ClientLinkRetired proposal={proposal} />;
     }
 
     const root = ReactDOM.createRoot(document.getElementById("root"));
