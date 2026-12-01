@@ -2330,7 +2330,9 @@ function App({ onLogout }) {
         const d = JSON.parse(json);
         applyProposalData(d);
         if (d.crm) window.__crmRef = d.crm; // PaseoCRM lead reference — reported back via postMessage on link creation
-        setTab("preview");
+        // נפתח מליד ב-CRM (או בלי חבילה) → מסך העריכה עם הפרטים ממולאים; הצעה מלאה → תצוגה מקדימה
+        setTab(d.crm || !d.pt ? "form" : "preview");
+        window.scrollTo(0, 0);
         window.history.replaceState({}, "", window.location.pathname);
       } catch(e) { console.warn("load param error:", e); }
       return;
@@ -2802,7 +2804,7 @@ function App({ onLogout }) {
               <div><label style={lbl}>סוג אירוע</label>
                 <select style={{...inp, direction: "ltr", textAlign: "right", textAlignLast: "right", WebkitAppearance: "none", MozAppearance: "none", appearance: "none", backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "left 12px center", paddingLeft: 32 }} value={eventType} onChange={e=>setEventType(e.target.value)}>
                   <option value="">בחר סוג אירוע</option>
-                  {["הצעת נישואין","חתונה","יום הולדת","מסיבת רווקות","הרמת כוסית","חינה","בר/בת מצווה","אירוע חברה","השקה","אחר"].map(v=><option key={v} value={v}>{v}</option>)}
+                  {(() => { const L = ["הצעת נישואין","חתונה","יום הולדת","מסיבת רווקות","הרמת כוסית","חינה","בר/בת מצווה","אירוע חברה","השקה","אחר"]; return (eventType && !L.includes(eventType) ? [eventType, ...L] : L).map(v=><option key={v} value={v}>{v}</option>); })()}
                 </select>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
